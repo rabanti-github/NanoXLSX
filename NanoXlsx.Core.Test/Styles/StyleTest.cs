@@ -353,6 +353,19 @@ namespace NanoXLSX.Test.Core.StyleTest
             Assert.Throws<StyleException>(() => style.GetHashCode());
         }
 
+        [Fact(DisplayName = "Test of the copyStyle function")]
+        public void CopyStyleTest()
+        {
+            Style style = new Style();
+            style.CurrentBorder.BottomStyle = Border.StyleValue.DashDot;
+            style.CurrentCellXf.VerticalAlign = CellXf.VerticalAlignValue.Justify;
+            style.CurrentFill.PatternFill = Fill.PatternValue.LightGray;
+            style.CurrentFont.Bold = true;
+            style.CurrentNumberFormat.CustomFormatCode = "ddMMYYYY";
+            Style copy = style.CopyStyle();
+            Assert.True(copy.Equals(style));
+        }
+
         [Fact(DisplayName = "Test of the failing Copy function on a invalid style component (null instance)")]
         public void CopyFailTest()
         {

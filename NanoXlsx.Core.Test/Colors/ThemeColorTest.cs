@@ -7,7 +7,30 @@ namespace NanoXLSX.Core.Test.Colors
 {
     public class ThemeColorTest
     {
-        [Fact(DisplayName = "Default Constructor Test")]
+
+        [Theory(DisplayName = "Test of the Value property")]
+        [InlineData(Theme.ColorSchemeElement.Dark1)]
+        [InlineData(Theme.ColorSchemeElement.Light1)]
+        [InlineData(Theme.ColorSchemeElement.Dark2)]
+        [InlineData(Theme.ColorSchemeElement.Light2)]
+        [InlineData(Theme.ColorSchemeElement.Accent1)]
+        [InlineData(Theme.ColorSchemeElement.Accent2)]
+        [InlineData(Theme.ColorSchemeElement.Accent3)]
+        [InlineData(Theme.ColorSchemeElement.Accent4)]
+        [InlineData(Theme.ColorSchemeElement.Accent5)]
+        [InlineData(Theme.ColorSchemeElement.Accent6)]
+        [InlineData(Theme.ColorSchemeElement.Hyperlink)]
+        [InlineData(Theme.ColorSchemeElement.FollowedHyperlink)]
+        public void ValuePropertyTest(Theme.ColorSchemeElement value)
+        {
+            ThemeColor themeColor = new ThemeColor();
+            Assert.Equal(Theme.ColorSchemeElement.Dark1, themeColor.ColorValue); // Implicit default value of enum
+            themeColor.ColorValue = value;
+            Assert.Equal(value, themeColor.ColorValue);
+        }
+
+
+            [Fact(DisplayName = "Default Constructor Test")]
         public void ConstructorTest()
         {
             ThemeColor themeColor = new ThemeColor();

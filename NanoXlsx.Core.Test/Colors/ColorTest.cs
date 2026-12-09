@@ -267,6 +267,32 @@ namespace NanoXLSX.Core.Test.Colors
             Assert.Throws<StyleException>(() => { Color c = index; });
         }
 
+
+        [Theory(DisplayName = "Test of the general tint property")]
+        [InlineData(null)]
+        [InlineData(0.0)]
+        [InlineData(0.333)]
+        [InlineData(-0.666)]
+        [InlineData(1.0)]
+        [InlineData(-1.0)]
+        [InlineData(-2.0)] // Out of range but not checked (should not throw)
+        [InlineData(2.0)] // Out of range but not checked (should not throw)
+        public void ColorTintPropertyTest(double? value)
+        {
+            Color color = Color.CreateRgb("00FFAABB");
+            Assert.Null(color.Tint);
+            color.Tint = value;
+            if (value == null)
+            {
+                Assert.Null(color.Tint);
+            }
+            else
+            {
+                Assert.True(color.Tint - value < 0.0001);
+            }
+        }
+
+
         [Fact(DisplayName = "Test of the Value property on None")]
         public void ValueNoneTest()
         {
