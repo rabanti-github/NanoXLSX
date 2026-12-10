@@ -30,7 +30,7 @@ namespace NanoXLSX.Core.Test.Colors
         }
 
 
-            [Fact(DisplayName = "Default Constructor Test")]
+        [Fact(DisplayName = "Default Constructor Test")]
         public void ConstructorTest()
         {
             ThemeColor themeColor = new ThemeColor();

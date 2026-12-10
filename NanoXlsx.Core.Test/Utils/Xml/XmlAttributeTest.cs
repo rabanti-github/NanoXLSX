@@ -7,16 +7,17 @@ namespace NanoXLSX.Core.Test.Utils.Xml
     public class XmlAttributeTest
     {
         [Theory(DisplayName = "CreateXmlAttributeTest: Should initialize properties correctly")]
-        [InlineData("id", "123", "ns")]
-        [InlineData("name", "value", "")]
-        public void CreateXmlAttributeTest(string name, string value, string prefix)
+        [InlineData("id", "123", "ns", true, "ns")]
+        [InlineData("name", "value", "", false, "")]
+        [InlineData("name", "value", null, false, null)]
+        public void CreateXmlAttributeTest(string name, string value, string prefix, bool expectedHasPrefix, string expectedPrefix)
         {
             var attribute = XmlAttribute.CreateAttribute(name, value, prefix);
 
             Assert.Equal(name, attribute.Name);
             Assert.Equal(value, attribute.Value);
-            Assert.Equal(prefix, attribute.Prefix);
-            Assert.Equal(!string.IsNullOrEmpty(prefix), attribute.HasPrefix);
+            Assert.Equal(expectedPrefix, attribute.Prefix);
+            Assert.Equal(expectedHasPrefix, attribute.HasPrefix);
         }
 
         [Theory(DisplayName = "CreateEmptyAttributeTest: Should create attribute with empty value")]
@@ -30,6 +31,21 @@ namespace NanoXLSX.Core.Test.Utils.Xml
             Assert.Equal(expectedValue, attribute.Value);
             Assert.Equal("", attribute.Prefix);
             Assert.False(attribute.HasPrefix);
+        }
+
+        [Theory(DisplayName = "CreateEmptyAttributeTest: Should create attribute with empty value and a prefix")]
+        [InlineData("empty", "a", "", "a", true)]
+        [InlineData("test", "b", "", "b", true)]
+        [InlineData("test", "", "", "", false)]
+        [InlineData("test", null, "", null, false)]
+        public void CreateEmptyAttributePrefixTest(string name,string prefix,  string expectedValue, string expectedPrefix, bool expectedHasPrefix)
+        {
+            var attribute = XmlAttribute.CreateEmptyAttribute(name, prefix);
+
+            Assert.Equal(name, attribute.Name);
+            Assert.Equal(expectedValue, attribute.Value);
+            Assert.Equal(expectedPrefix, attribute.Prefix);
+            Assert.Equal(expectedHasPrefix, attribute.HasPrefix);
         }
 
         [Theory(DisplayName = "EqualsTest: Two attributes with same properties should be equal")]

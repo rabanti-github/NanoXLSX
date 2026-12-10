@@ -1,7 +1,7 @@
-﻿using NanoXLSX.Styles;
-using NanoXLSX.Test.Core.Utils;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using NanoXLSX.Styles;
+using NanoXLSX.Test.Core.Utils;
 using Xunit;
 
 namespace NanoXLSX.Test.Core.StyleTest

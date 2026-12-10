@@ -1,10 +1,9 @@
-﻿using Xunit;
-
-using System;
+﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Security;
 using NanoXLSX.Interfaces;
-using System.Diagnostics.CodeAnalysis;
+using Xunit;
 
 namespace NanoXLSX.Test.Core.MiscTest
 {
