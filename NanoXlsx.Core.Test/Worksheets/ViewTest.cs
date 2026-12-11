@@ -79,6 +79,27 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetHorizontalSplit function with height definition")]
+        [InlineData(22.2f, "B2")]
+        [InlineData(0f, "B2")]
+        [InlineData(500f, "B2")]
+        [InlineData(22.2f, "X1")]
+        [InlineData(0f, "A1")]
+        [InlineData(500f, "XFD1048576")]
+        public void SetHorizontalSplitTest1a(float height, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetHorizontalSplit(height, address, null);
+            Assert.Equal(height, worksheet.PaneSplitTopHeight);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+            Assert.Null(worksheet.FreezeSplitPanes);
+            Assert.Null(worksheet.PaneSplitAddress);
+            Assert.Null(worksheet.PaneSplitLeftWidth);
+        }
+
+        [Theory(DisplayName = "Test of the SetHorizontalSplit function with height definition and active pane")]
         [InlineData(22.2f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(0f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(500f, "B2", Worksheet.WorksheetPane.BottomLeft)]
@@ -88,7 +109,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(22.2f, "B2", Worksheet.WorksheetPane.TopRight)]
         [InlineData(0f, "B2", Worksheet.WorksheetPane.BottomRight)]
         [InlineData(500f, "B2", Worksheet.WorksheetPane.TopLeft)]
-        public void SetHorizontalSplitTest(float height, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetHorizontalSplitTest1b(float height, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);
@@ -103,6 +124,29 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetHorizontalSplit function with row definition")]
+        [InlineData(3, false, "A1")]
+        [InlineData(10, true, "K11")]
+        [InlineData(3, false, "E2")]
+        [InlineData(10, true, "L100")]
+        [InlineData(3, false, "F3")]
+        [InlineData(10, true, "M200")]
+        [InlineData(10, true, "M11")]
+        public void SetHorizontalSplitTest2a(int rowNumber, bool freeze, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetHorizontalSplit(rowNumber, freeze, address, null);
+            Assert.Null(worksheet.PaneSplitLeftWidth);
+            Assert.Null(worksheet.PaneSplitTopHeight);
+            Address expectedAddress = new Address(0, rowNumber);
+            Assert.Equal(expectedAddress.GetAddress(), worksheet.PaneSplitAddress.Value.GetAddress());
+            Assert.Equal(freeze, worksheet.FreezeSplitPanes);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+        }
+
+        [Theory(DisplayName = "Test of the SetHorizontalSplit function with row definition and active pane")]
         [InlineData(3, false, "A1", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(10, true, "K11", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(3, false, "E2", Worksheet.WorksheetPane.BottomRight)]
@@ -111,7 +155,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(10, true, "M200", Worksheet.WorksheetPane.TopLeft)]
         [InlineData(3, false, "F3", Worksheet.WorksheetPane.TopRight)]
         [InlineData(10, true, "M11", Worksheet.WorksheetPane.TopRight)]
-        public void SetHorizontalSplitTest2(int rowNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetHorizontalSplitTest2b(int rowNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);
@@ -147,6 +191,27 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetVerticalSplit function with width definition")]
+        [InlineData(22.2f, "B2")]
+        [InlineData(0f, "B2")]
+        [InlineData(500f, "B2")]
+        [InlineData(22.2f, "X1")]
+        [InlineData(0f, "A1")]
+        [InlineData(500f, "XFD1048576")]
+        public void SetVerticalSplitTest1a(float width, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetVerticalSplit(width, address, null);
+            Assert.Equal(width, worksheet.PaneSplitLeftWidth);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+            Assert.Null(worksheet.FreezeSplitPanes);
+            Assert.Null(worksheet.PaneSplitAddress);
+            Assert.Null(worksheet.PaneSplitTopHeight);
+        }
+
+        [Theory(DisplayName = "Test of the SetVerticalSplit function with width definition and active pane")]
         [InlineData(22.2f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(0f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(500f, "B2", Worksheet.WorksheetPane.BottomLeft)]
@@ -156,7 +221,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(22.2f, "B2", Worksheet.WorksheetPane.TopRight)]
         [InlineData(0f, "B2", Worksheet.WorksheetPane.BottomRight)]
         [InlineData(500f, "B2", Worksheet.WorksheetPane.TopLeft)]
-        public void SetVerticalSplitTest(float width, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetVerticalSplitTest1b(float width, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);
@@ -171,6 +236,29 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetVerticalSplit function with column definition")]
+        [InlineData(3, false, "A1")]
+        [InlineData(10, true, "K11")]
+        [InlineData(3, false, "E2")]
+        [InlineData(10, true, "L100")]
+        [InlineData(3, false, "F3")]
+        [InlineData(10, true, "M200")]
+        [InlineData(10, true, "M11")]
+        public void SetVerticalSplitTest2a(int columnNumber, bool freeze, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetVerticalSplit(columnNumber, freeze, address, null);
+            Assert.Null(worksheet.PaneSplitLeftWidth);
+            Assert.Null(worksheet.PaneSplitTopHeight);
+            Address expectedAddress = new Address(columnNumber, 0);
+            Assert.Equal(expectedAddress.GetAddress(), worksheet.PaneSplitAddress.Value.GetAddress());
+            Assert.Equal(freeze, worksheet.FreezeSplitPanes);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+        }
+
+        [Theory(DisplayName = "Test of the SetVerticalSplit function with column definition and active pane")]
         [InlineData(3, false, "A1", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(10, true, "K11", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(3, false, "E2", Worksheet.WorksheetPane.BottomRight)]
@@ -179,7 +267,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(10, true, "M200", Worksheet.WorksheetPane.TopLeft)]
         [InlineData(3, false, "F3", Worksheet.WorksheetPane.TopRight)]
         [InlineData(10, true, "M11", Worksheet.WorksheetPane.TopRight)]
-        public void SetVerticalSplitTest2(int columnNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetVerticalSplitTest2b(int columnNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);
@@ -215,6 +303,31 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetSplit function with height and width definition")]
+        [InlineData(22.2f, 11.1f, "B2")]
+        [InlineData(0f, 0f, "B2")]
+        [InlineData(500f, 200f, "B2")]
+        [InlineData(22.2f, 0f, "X1")]
+        [InlineData(null, 0f, "A1")]
+        [InlineData(500f, null, "XFD1048576")]
+        [InlineData(null, 22.2f, "B2")]
+        [InlineData(0f, null, "B2")]
+        [InlineData(null, 500f, "B2")]
+        public void SetSplitTest1a(float? height, float? width, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetSplit(width, height, address, null);
+            Assert.Equal(height, worksheet.PaneSplitTopHeight);
+            Assert.Equal(width, worksheet.PaneSplitLeftWidth);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+            Assert.Null(worksheet.FreezeSplitPanes);
+            Assert.Null(worksheet.PaneSplitAddress);
+
+        }
+
+        [Theory(DisplayName = "Test of the SetSplit function with height and width definition and active pane")]
         [InlineData(22.2f, 11.1f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(0f, 0f, "B2", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(500f, 200f, "B2", Worksheet.WorksheetPane.BottomLeft)]
@@ -224,7 +337,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(null, 22.2f, "B2", Worksheet.WorksheetPane.TopRight)]
         [InlineData(0f, null, "B2", Worksheet.WorksheetPane.BottomRight)]
         [InlineData(null, 500f, "B2", Worksheet.WorksheetPane.TopLeft)]
-        public void SetSplitTest(float? height, float? width, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetSplitTest1b(float? height, float? width, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);
@@ -240,6 +353,31 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         }
 
         [Theory(DisplayName = "Test of the SetSplit function with column and definition")]
+        [InlineData(3, 3, false, "A1")]
+        [InlineData(10, 2, true, "K11")]
+        [InlineData(3, 1, false, "E2")]
+        [InlineData(10, 99, true, "L100")]
+        [InlineData(3, null, false, "F3")]
+        [InlineData(null, 1, true, "M200")]
+        [InlineData(null, 10, true, "M11")]
+        public void SetSplitTest2a(int? columnNumber, int? rowNumber, bool freeze, string topLeftCellAddress)
+        {
+            Worksheet worksheet = new Worksheet();
+            AssertInitializedPaneSplit(worksheet);
+            Address address = new Address(topLeftCellAddress);
+            worksheet.SetSplit(columnNumber, rowNumber, freeze, address, null);
+            Assert.Null(worksheet.PaneSplitLeftWidth);
+            Assert.Null(worksheet.PaneSplitTopHeight);
+            int column = columnNumber.GetValueOrDefault(0);
+            int row = rowNumber.GetValueOrDefault(0);
+            Address expectedAddress = new Address(column, row);
+            Assert.Equal(expectedAddress.GetAddress(), worksheet.PaneSplitAddress.Value.GetAddress());
+            Assert.Equal(freeze, worksheet.FreezeSplitPanes);
+            Assert.Equal(address, worksheet.PaneSplitTopLeftCell);
+            Assert.Null(worksheet.ActivePane);
+        }
+
+        [Theory(DisplayName = "Test of the SetSplit function with column and definition and active pane")]
         [InlineData(3, 3, false, "A1", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(10, 2, true, "K11", Worksheet.WorksheetPane.BottomLeft)]
         [InlineData(3, 1, false, "E2", Worksheet.WorksheetPane.BottomRight)]
@@ -248,7 +386,7 @@ namespace NanoXLSX.Test.Core.WorksheetTest
         [InlineData(null, 1, true, "M200", Worksheet.WorksheetPane.TopLeft)]
         [InlineData(3, null, false, "F3", Worksheet.WorksheetPane.TopRight)]
         [InlineData(null, 10, true, "M11", Worksheet.WorksheetPane.TopRight)]
-        public void SetSplitTest2(int? columnNumber, int? rowNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
+        public void SetSplitTest2b(int? columnNumber, int? rowNumber, bool freeze, string topLeftCellAddress, Worksheet.WorksheetPane activePane)
         {
             Worksheet worksheet = new Worksheet();
             AssertInitializedPaneSplit(worksheet);

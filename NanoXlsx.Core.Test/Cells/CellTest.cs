@@ -398,7 +398,7 @@ namespace NanoXLSX.Test.Core.CellTest
         [InlineData(true, false)]
         [InlineData(false, true)]
         [InlineData(false, false)]
-        public void SetCellLockedState(bool isLocked, bool isHidden)
+        public void SetCellLockedStateTest(bool isLocked, bool isHidden)
         {
             Cell cell = utils.CreateVariantCell<string>("test", this.cellAddress);
             cell.SetCellLockedState(isLocked, isHidden);
@@ -411,7 +411,7 @@ namespace NanoXLSX.Test.Core.CellTest
         [InlineData(true, false)]
         [InlineData(false, true)]
         [InlineData(false, false)]
-        public void SetCellLockedState2(bool isLocked, bool isHidden)
+        public void SetCellLockedStateTest2(bool isLocked, bool isHidden)
         {
             Style style = new Style();
             style.CurrentFont.Italic = true;

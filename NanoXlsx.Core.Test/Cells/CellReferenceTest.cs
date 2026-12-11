@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using NanoXLSX.Exceptions;
 using NanoXLSX.Styles;
+using NanoXLSX.Utils;
 using Xunit;
 using FormatException = NanoXLSX.Exceptions.FormatException;
 
@@ -9,11 +10,15 @@ namespace NanoXLSX.Test.Core.CellTest
     public class CellReferenceTest
     {
         [Theory(DisplayName = "Test of all AddCellReference overloads")]
-        [InlineData(0)] // row, column
-        [InlineData(1)] // row, column, style
-        [InlineData(2)] // address
-        [InlineData(3)] // address, style
-        public void AddCellReferenceOverloadTest(int overload)
+        [InlineData(0, null, Cell.CellType.Number)] // row, column
+        [InlineData(1, null, Cell.CellType.Number)] // row, column, style
+        [InlineData(2, null, Cell.CellType.Number)] // address
+        [InlineData(3, null, Cell.CellType.Number)] // address, style
+        [InlineData(0, 7, Cell.CellType.Number)] // row, column
+        [InlineData(1, true, Cell.CellType.Bool)] // row, column, style
+        [InlineData(2, "test", Cell.CellType.String)] // address
+        [InlineData(3, 0.5, Cell.CellType.Number)] // address, style
+        public void AddCellReferenceOverloadTest(int overload, object cachedValue, Cell.CellType expectedType)
         {
             Workbook workbook = new Workbook("Sheet1");
             DefinedName name = workbook.AddDefinedNameFormula("FormulaName", "SUM(A1:A2)");
@@ -22,16 +27,16 @@ namespace NanoXLSX.Test.Core.CellTest
             switch (overload)
             {
                 case 0:
-                    addresses = workbook.CurrentWorksheet.AddCellReference(name, 1, 1, 7);
+                    addresses = workbook.CurrentWorksheet.AddCellReference(name, 1, 1, cachedValue);
                     break;
                 case 1:
-                    addresses = workbook.CurrentWorksheet.AddCellReference(name, 1, 1, style, 7);
+                    addresses = workbook.CurrentWorksheet.AddCellReference(name, 1, 1, style, cachedValue);
                     break;
                 case 2:
-                    addresses = workbook.CurrentWorksheet.AddCellReference(name, "B2", 7);
+                    addresses = workbook.CurrentWorksheet.AddCellReference(name, "B2", cachedValue);
                     break;
                 default:
-                    addresses = workbook.CurrentWorksheet.AddCellReference(name, "B2", style, 7);
+                    addresses = workbook.CurrentWorksheet.AddCellReference(name, "B2", style, cachedValue);
                     break;
             }
 
@@ -42,8 +47,8 @@ namespace NanoXLSX.Test.Core.CellTest
             Assert.Equal("FormulaName", cell.Value);
             Assert.Equal("FormulaName", cell.Formula.Expression);
             Assert.Same(name, cell.Formula.DefinedNameReference);
-            Assert.Equal("7", cell.Formula.CachedValue);
-            Assert.Equal(Cell.CellType.Number, cell.Formula.CachedValueType);
+            Assert.Equal(ParserUtils.ToCachedValueString(cachedValue, true), cell.Formula.CachedValue);
+            Assert.Equal(expectedType, cell.Formula.CachedValueType);
             Assert.Null(cell.Formula.FormulaRange);
             if (overload == 1 || overload == 3)
             {

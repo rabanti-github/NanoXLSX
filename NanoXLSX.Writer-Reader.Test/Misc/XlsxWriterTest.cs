@@ -40,7 +40,7 @@ namespace NanoXLSX.Test.Writer_Reader.MiscTest
         [InlineData("සඳුදා", "සඳුදා")]
         [InlineData("ހޯމަ ދުވަސް", "ހޯމަ ދުވަސް")]
         [InlineData("x\uD835\uDC00x", "x𝐀x")] // Surrogates test
-        [InlineData("x\x0x", "x x")] // Replacement test
+        [InlineData("x\x0x", "x x")] // NUL Replacement test
         public void StringValueWriteReadTest(string givenString, string expectedString)
         {
             Workbook workbook = new Workbook("worksheet1");
@@ -50,10 +50,11 @@ namespace NanoXLSX.Test.Writer_Reader.MiscTest
         }
 
         [Theory(DisplayName = "Test of the 'SanitizeXmlValue' method on characters that has to be replaced, when writing a workbook")]
-        [InlineData("test", 0x41, "testAtest")] // Not printable
+        [InlineData("test", 0x41, "testAtest")]   // Not printable
         [InlineData("test", 0x8, "test test")]    // "
         [InlineData("test", 0xC, "test test")]    // "
         [InlineData("test", 0x1F, "test test")]   // "
+        [InlineData("x", 0x0, "x x")]             // "
         [InlineData("test", 0xD800, "test test")] // Above valid UTF range
         [InlineData("test", 0x3C, "test<test")]   // internally saved as &lt;
         [InlineData("test", 0x3E, "test>test")]   // internally saved as &gt;
@@ -68,7 +69,7 @@ namespace NanoXLSX.Test.Writer_Reader.MiscTest
         }
 
         [Theory(DisplayName = "Test of the 'SanitizeXmlValue' method on characters that has to be replaced in attributes, when writing a workbook")]
-        [InlineData("ws", 0x41, "wsAws")] // Not printable
+        [InlineData("ws", 0x41, "wsAws")]   // Not printable
         [InlineData("ws", 0x8, "ws ws")]    // "
         [InlineData("ws", 0xC, "ws ws")]    // "
         [InlineData("ws", 0x1F, "ws ws")]   // "
