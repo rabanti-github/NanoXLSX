@@ -526,7 +526,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         {
             // Note: all referenced (embedded) files contains invalid XML documents (malformed, missing start or end tags, missing attributes)
             Stream stream = TestUtils.GetResource(invalidFile);
-            Assert.Throws<NanoXLSX.Exceptions.IOException>(() => WorkbookReader.Load(stream));
+            Assert.Throws<Exceptions.IOException>(() => WorkbookReader.Load(stream));
         }
 
         [Theory(DisplayName = "Test of the failing asynchronous reader functionality on invalid XML content")]
@@ -550,7 +550,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         {
             // Note: all referenced (embedded) files contains invalid XML documents (malformed, missing start or end tags, missing attributes)
             Stream stream = TestUtils.GetResource(invalidFile);
-            await Assert.ThrowsAsync<NanoXLSX.Exceptions.IOException>(() => WorkbookReader.LoadAsync(stream));
+            await Assert.ThrowsAsync<Exceptions.IOException>(() => WorkbookReader.LoadAsync(stream));
         }
 
         [Fact(DisplayName = "Test of the reader functionality on missing docProps documents (should not crash)")]
@@ -587,7 +587,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         public void ReadInvalidStreamTest()
         {
             Stream nullStream = null;
-            Assert.Throws<NanoXLSX.Exceptions.IOException>(() => WorkbookReader.Load(nullStream));
+            Assert.Throws<Exceptions.IOException>(() => WorkbookReader.Load(nullStream));
         }
 
         [Fact(DisplayName = "Test of the AutoFilter behavior when a worksheet is read on an address instead of a range")]
@@ -597,6 +597,20 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
             Stream stream = TestUtils.GetResource("autofilter.xlsx");
             Workbook workbook = WorkbookReader.Load(stream);
             Assert.Equal(new NanoXLSX.Range("A1:A1").ToString(), workbook.Worksheets[0].AutoFilterRange.Value.ToString());
+        }
+
+        [Fact(DisplayName = "Test of reading inline and shared strings from embedded resource")]
+        public void ReadInlineAndSharedStringsTest()
+        {
+            Stream stream = TestUtils.GetResource("inline_shared_strings.xlsx");
+            Workbook workbook = WorkbookReader.Load(stream);
+            Worksheet worksheet = workbook.CurrentWorksheet;
+
+            Assert.Equal(Cell.CellType.String, worksheet.Cells["A1"].DataType);
+            Assert.Equal("InlineString", worksheet.Cells["A1"].Value);
+
+            Assert.Equal(Cell.CellType.String, worksheet.Cells["B1"].DataType);
+            Assert.Equal("SharedString", worksheet.Cells["B1"].Value);
         }
 
         private static void AssertEquals<T>(T expected, T given)
@@ -613,20 +627,6 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
             Assert.Equal(formulaRange, cell.Formula.FormulaRange);
             Assert.Equal(cachedValue, cell.Formula.CachedValue);
             Assert.Equal(cachedValueType, cell.Formula.CachedValueType);
-        }
-
-        [Fact(DisplayName = "Test of reading inline and shared strings from embedded resource")]
-        public void ReadInlineAndSharedStringsTest()
-        {
-            Stream stream = TestUtils.GetResource("inline_shared_strings.xlsx");
-            Workbook workbook = WorkbookReader.Load(stream);
-            Worksheet worksheet = workbook.CurrentWorksheet;
-
-            Assert.Equal(Cell.CellType.String, worksheet.Cells["A1"].DataType);
-            Assert.Equal("InlineString", worksheet.Cells["A1"].Value);
-
-            Assert.Equal(Cell.CellType.String, worksheet.Cells["B1"].DataType);
-            Assert.Equal("SharedString", worksheet.Cells["B1"].Value);
         }
 
         private static void AssertValues<T>(Dictionary<string, T> givenCells, Action<T, T> assertionAction, Dictionary<string, T> expectedCells = null)

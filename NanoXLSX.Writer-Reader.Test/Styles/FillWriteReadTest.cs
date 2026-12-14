@@ -174,7 +174,7 @@ namespace NanoXLSX.Test.Writer_Reader.Styles
         }
 
         [Fact(DisplayName = "Solid RGB fill writes default bgColor indexed=64 when background is not explicitly defined")]
-        public void SolidRgbFillWritesDefaultIndexedBackground()
+        public void SolidRgbFillWritesDefaultIndexedBackgroundTest()
         {
             var style = new Style();
             var fill = new Fill
@@ -190,7 +190,7 @@ namespace NanoXLSX.Test.Writer_Reader.Styles
         }
 
         [Fact(DisplayName = "Solid Theme fill writes default bgColor indexed=64 when background is not explicitly defined")]
-        public void SolidThemeFillWritesDefaultIndexedBackground()
+        public void SolidThemeFillWritesDefaultIndexedBackgroundTest()
         {
             var style = new Style();
             var fill = new Fill

@@ -797,7 +797,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         [Theory(DisplayName = "Test of the reader options for the import column type (without casting to numbers) with missing formats for DateTime and TimeSpan")]
         [InlineData("B", "C")]
         [InlineData(1, 2)]
-        void enforcingColumnAsDateTest2(object column1, object column2)
+        public void enforcingColumnAsDateTest2(object column1, object column2)
         {
 
             Dictionary<string, object> cells = new Dictionary<string, object>
@@ -1134,7 +1134,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         [InlineData(ReaderOptions.ColumnType.Date, "10000-01-01 00:00:00")]
         [InlineData(ReaderOptions.ColumnType.Time, "1800-01-01 00:00:00")]
         [InlineData(ReaderOptions.ColumnType.Time, "-10:00:00")]
-        void InvalidDateCastingTest(ReaderOptions.ColumnType columnType, string value)
+        public void InvalidDateCastingTest(ReaderOptions.ColumnType columnType, string value)
         {
             ReaderOptions options = new ReaderOptions
             {
@@ -1149,7 +1149,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         }
 
         [Fact(DisplayName = "Test of the failing casting on an TimeSpan with an invalid (too high) number of days")]
-        void InvalidDateCastingTest2()
+        public void InvalidDateCastingTest2()
         {
             ReaderOptions options = new ReaderOptions
             {
@@ -1167,7 +1167,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         [Theory(DisplayName = "Test of the reader option to process or discard phonetic characters in strings")]
         [InlineData(0, 1, false)]
         [InlineData(0, 2, true)]
-        void PhnoneticCharactersImportOptionTest(int givenValuesColumn, int expectedValuesColumn, bool importOptionValue)
+        public void PhoneticCharactersImportOptionTest(int givenValuesColumn, int expectedValuesColumn, bool importOptionValue)
         {
             // Note: Cells in column A contains the strings with phonetic characters.
             // The corresponding Cells in column B contains the values without enabled import option.
@@ -1193,7 +1193,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         [Theory(DisplayName = "Test of the reader option to ignore not supported password algorithms for worksheet protection")]
         [InlineData(false, true)]
         [InlineData(true, false)]
-        void IgnoreNotSupportedPasswordAlgorithmsTest(bool importOptionValue, bool expectedError)
+        public void IgnoreNotSupportedPasswordAlgorithmsTest(bool importOptionValue, bool expectedError)
         {
             ReaderOptions options = new ReaderOptions
             {
@@ -1214,7 +1214,7 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
         [Theory(DisplayName = "Test of the reader option to ignore not supported password algorithms for workbook protection")]
         [InlineData(false, true)]
         [InlineData(true, false)]
-        void IgnoreNotSupportedPasswordAlgorithmsTest2(bool importOptionValue, bool expectedError)
+        public void IgnoreNotSupportedPasswordAlgorithmsTest2(bool importOptionValue, bool expectedError)
         {
             ReaderOptions options = new ReaderOptions
             {

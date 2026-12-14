@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
+using NanoXLSX.Colors;
 using NanoXLSX.Exceptions;
 using Xunit;
 using FormatException = NanoXLSX.Exceptions.FormatException;
@@ -123,17 +124,19 @@ namespace NanoXLSX.Test.Core.WorkbookTest
             Workbook workbook = new Workbook(false);
             Assert.NotNull(workbook.WorkbookProtectionPassword);
             Assert.Null(workbook.WorkbookProtectionPassword.PasswordHash);
+            Assert.Null(workbook.WorkbookProtectionPassword.GetPassword());
             Assert.False(workbook.WorkbookProtectionPassword.PasswordIsSet());
             workbook.SetWorkbookProtection(false, true, true, "test");
+            Assert.NotNull(workbook.WorkbookProtectionPassword.PasswordHash);
             Assert.Equal("test", workbook.WorkbookProtectionPassword.GetPassword());
             Assert.True(workbook.WorkbookProtectionPassword.PasswordIsSet());
             workbook.SetWorkbookProtection(false, false, false, "");
-            Assert.Null(workbook.WorkbookProtectionPassword.GetPassword());
             Assert.Null(workbook.WorkbookProtectionPassword.PasswordHash);
+            Assert.Null(workbook.WorkbookProtectionPassword.GetPassword());
             Assert.False(workbook.WorkbookProtectionPassword.PasswordIsSet());
             workbook.SetWorkbookProtection(false, false, false, null);
-            Assert.Null(workbook.WorkbookProtectionPassword.GetPassword());
             Assert.Null(workbook.WorkbookProtectionPassword.PasswordHash);
+            Assert.Null(workbook.WorkbookProtectionPassword.GetPassword());
             Assert.False(workbook.WorkbookProtectionPassword.PasswordIsSet());
         }
 
@@ -572,7 +575,29 @@ namespace NanoXLSX.Test.Core.WorkbookTest
             Workbook workbook = new Workbook();
             Assert.Empty(workbook.GetMruColors());
             workbook.AddMruColor("AABBCC");
-            Assert.Equal(1, workbook.GetMruColors().Count);
+            Assert.Single(workbook.GetMruColors());
+            Assert.Equal("FFAABBCC", workbook.GetMruColors()[0]);
+        }
+
+        [Fact(DisplayName = "Test of the AddMruColor function for indexed values")]
+        public void AddMruColorTest2()
+        {
+            Workbook workbook = new Workbook();
+            Assert.Empty(workbook.GetMruColors());
+            Color color = 3; // implicit conversion
+            workbook.AddMruColor(color);
+            Assert.Single(workbook.GetMruColors());
+            Assert.Equal(IndexedColor.Value.BrightGreen3, workbook.GetMruColors()[0]);
+        }
+
+        [Fact(DisplayName = "Test of the AddMruColor function for ARGB values")]
+        public void AddMruColorTest3()
+        {
+            Workbook workbook = new Workbook();
+            Assert.Empty(workbook.GetMruColors());
+            Color color = "AABBCC"; // implicit conversion
+            workbook.AddMruColor(color);
+            Assert.Single(workbook.GetMruColors());
             Assert.Equal("FFAABBCC", workbook.GetMruColors()[0]);
         }
 

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Threading.Tasks;
 using NanoXLSX.Enums;
@@ -222,7 +223,48 @@ namespace NanoXLSX.Test.Writer_Reader.WorkbookTest
             TestUtils.AssertZipEntry(stream, "xl/worksheets/sheet1.xml", "<v>0.5</v>");
         }
 
+        [Fact(DisplayName = "Test of the Filename property")]
+        public void FilenameTest()
+        {
+            string filename = GetRandomName();
+            Workbook workbook = new Workbook(filename, "test");
+            Assert.Equal(filename, workbook.Filename);
+            workbook.Save();
+            AssertExistingFile(filename, true);
+            filename = GetRandomName();
+            workbook.Filename = filename;
+            workbook.Save();
+            AssertExistingFile(filename, true);
+        }
 
+        [ExcludeFromCodeCoverage]
+        public static void AssertExistingFile(string expectedPath, bool deleteAfterAssertion)
+        {
+            FileInfo fi = new FileInfo(expectedPath);
+            Assert.True(fi.Exists);
+            if (deleteAfterAssertion)
+            {
+                try
+                {
+                    fi.Delete();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Could not delete " + expectedPath + ": " + ex.Message);
+                }
+            }
+        }
+
+        public static string GetRandomName()
+        {
+            string path = Path.GetTempFileName();
+            FileInfo fi = new FileInfo(path);
+            if (fi.Exists)
+            {
+                fi.Delete();
+            }
+            return path.Replace(".tmp", ".xlsx");
+        }
 
     }
 }
