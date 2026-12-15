@@ -13,7 +13,7 @@ using NanoXLSX.Test.Writer_Reader.Utils;
 using NanoXLSX.Utils;
 using Xunit;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugIns
+namespace NanoXLSX.Test.Writer_Reader.Reader.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called 
     [Collection(nameof(SequentialCollection3))]
@@ -38,25 +38,25 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [InlineData(typeof(WorksheetReader), nameof(WorksheetTestData), "27", PlugInUUID.WorksheetInlineReader)]
         public void InlineReaderPluginTest(Type readerType, string setupMethodName, string expectedReferenceValue, string pluginUuid)
         {
-            Workbook wb = new Workbook("sheet1");
+            var wb = new Workbook("sheet1");
             var setupMethod = typeof(InlineReaderPluginsTest).GetMethod(setupMethodName,
             BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
             setupMethod.Invoke(null, new object[] { wb, expectedReferenceValue });
 
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 readerType
             };
             PlugInLoader.InjectPlugins(plugins);
 
             wb.CurrentWorksheet.AddCell(expectedReferenceValue, "A1"); // Write reference value
-            using (MemoryStream ms = new MemoryStream())
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
-                Workbook wb2 = WorkbookReader.Load(ms);
+                var wb2 = WorkbookReader.Load(ms);
                 Assert.NotNull(wb2);
-                string singleValue = wb2.AuxiliaryData.GetData<string>(pluginUuid, 0);
+                var singleValue = wb2.AuxiliaryData.GetData<string>(pluginUuid, 0);
                 if (singleValue != null)
                 {
                     Assert.Equal(expectedReferenceValue, wb2.AuxiliaryData.GetData<string>(pluginUuid, 0));
@@ -64,7 +64,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 }
                 else
                 {
-                    List<string> values = wb2.AuxiliaryData.GetData<List<string>>(pluginUuid, 1);
+                    var values = wb2.AuxiliaryData.GetData<List<string>>(pluginUuid, 1);
                     Assert.Contains(expectedReferenceValue, values);
                     return;
                 }
@@ -91,7 +91,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         }
         public static void StyleTestData(Workbook wb, string expectedValue)
         {
-            Style style = new Style();
+            var style = new Style();
             style.CurrentFont.Name = expectedValue;
             wb.CurrentWorksheet.AddCell(expectedValue, "A2", style); // A1 will be occupied by the unit test method
         }
@@ -121,17 +121,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
+                var testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.MetadataAppInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -147,17 +147,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
+                var testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.MetadataCoreInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -173,17 +173,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
+                var testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.SharedStringsInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -200,17 +200,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
+                var testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.ThemeInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -227,9 +227,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                List<string> testValues = TestUtils.ReadAllAttributeValues(stream, TEST_NODE, TEST_ATTRIBUTE);
+                var testValues = TestUtils.ReadAllAttributeValues(stream, TEST_NODE, TEST_ATTRIBUTE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.StyleInlineReader, 1, testValues, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
@@ -237,8 +237,8 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 this.stream = new MemoryStream();
                 stream.CopyTo(this.stream);
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -255,9 +255,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                List<string> testValues = TestUtils.ReadAllAttributeValues(stream, TEST_NODE, TEST_ATTRIBUTE);
+                var testValues = TestUtils.ReadAllAttributeValues(stream, TEST_NODE, TEST_ATTRIBUTE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.RelationshipInlineReader, 1, testValues, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
@@ -265,8 +265,8 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 this.stream = new MemoryStream();
                 stream.CopyTo(this.stream);
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -282,17 +282,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
+                var testValue = TestUtils.ReadFirstNodeValue(stream, TEST_NODE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.SharedStringsInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -309,17 +309,17 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
+                var testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.WorkbookInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
             {
                 this.stream = stream;
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 
@@ -336,9 +336,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                string testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
+                var testValue = TestUtils.ReadFirstAttributeValue(stream, TEST_NODE, TEST_ATTRIBUTE);
                 Workbook.AuxiliaryData.SetData(PlugInUUID.WorksheetInlineReader, 0, testValue, true);
-                this.stream.Position = 0;
+                stream.Position = 0;
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions readerOptions, int? index = null)
@@ -346,8 +346,8 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 this.stream = new MemoryStream();
                 stream.CopyTo(this.stream);
                 this.stream.Position = 0;
-                this.Workbook = workbook;
-                this.Options = readerOptions;
+                Workbook = workbook;
+                Options = readerOptions;
             }
         }
 

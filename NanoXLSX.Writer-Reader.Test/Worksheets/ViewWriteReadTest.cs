@@ -189,6 +189,7 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
             Worksheet givenWorksheet = WriteAndReadWorksheet(workbook, sheetIndex);
             Assert.Equal(activePane, givenWorksheet.ActivePane);
         }
+
         [Theory(DisplayName = "Test of the 'PaneSplitTopLeftCell' property when writing and reading a worksheet")]
         [InlineData(27f, null, "A1", 0)]
         [InlineData(100f, Worksheet.WorksheetPane.TopLeft, "B2", 0)]
@@ -210,8 +211,6 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
             Worksheet givenWorksheet = WriteAndReadWorksheet(workbook, sheetIndex);
             Assert.Equal(topLeftCell, givenWorksheet.PaneSplitTopLeftCell);
         }
-
-
 
         [Theory(DisplayName = "Test of the 'PaneSplitTopHeight' and 'PaneSplitLeftWidth' properties (combined X/Y-Split) when writing and reading a worksheet")]
         [InlineData(27f, 0f, null, 0)]
@@ -254,8 +253,6 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
                 Assert.True(delta < 0.1);
             }
         }
-
-        //public void PaneSplit
 
         [Theory(DisplayName = "Test of the'PaneSplitTopHeight' and the 'PaneSplitLeftWidth' properties (combined X/Y-Split) defined by a split address, when writing and reading a worksheet")]
         [InlineData(0, 0, false, "A2", null, 0)]

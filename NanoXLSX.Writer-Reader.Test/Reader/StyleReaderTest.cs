@@ -168,6 +168,35 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
             }
         }
 
+        [Fact(DisplayName = "Test of border side reading with style attribute and rgb color element")]
+        public void BorderSideWithStyleAndRgbColorIsRead()
+        {
+            string borderXml = BuildBorderXml("<left style=\"thin\"><color rgb=\"FFFF0000\"/></left>");
+            Border border = ReadFirstBorder(borderXml);
+            Assert.Equal(StyleValue.Thin, border.LeftStyle);
+            Assert.Equal("FFFF0000", border.LeftColor);
+        }
+
+        [Fact(DisplayName = "Test of border side reading with color element but no rgb attribute keeps default color")]
+        public void BorderSideWithColorElementButNoRgbKeepsDefaultColor()
+        {
+            // color element exists but uses indexed attribute — rgb is null, default color is kept
+            string borderXml = BuildBorderXml("<left style=\"thin\"><color indexed=\"0\"/></left>");
+            Border border = ReadFirstBorder(borderXml);
+            Assert.Equal(StyleValue.Thin, border.LeftStyle);
+            Assert.Equal(DefaultBorderColor, border.LeftColor);
+        }
+
+        [Fact(DisplayName = "Test of border side reading with non-empty side but no color child keeps default color")]
+        public void BorderSideNonEmptyWithoutColorChildKeepsDefaultColor()
+        {
+            // non-empty element with an unrecognized child — while loop runs but never breaks on color
+            string borderXml = BuildBorderXml("<left style=\"dashed\"><unknown/></left>");
+            Border border = ReadFirstBorder(borderXml);
+            Assert.Equal(StyleValue.Dashed, border.LeftStyle);
+            Assert.Equal(DefaultBorderColor, border.LeftColor);
+        }
+
         private static string BuildBorderXml(string leftSideXml)
         {
             return "<styleSheet>" +
@@ -199,35 +228,6 @@ namespace NanoXLSX.Test.Writer_Reader.ReaderTest
                 StyleReaderContainer container = workbook.AuxiliaryData.GetData<StyleReaderContainer>(PlugInUUID.StyleReader, PlugInUUID.StyleEntity);
                 return container.GetBorder(0);
             }
-        }
-
-        [Fact(DisplayName = "Test of border side reading with style attribute and rgb color element")]
-        public void BorderSideWithStyleAndRgbColorIsRead()
-        {
-            string borderXml = BuildBorderXml("<left style=\"thin\"><color rgb=\"FFFF0000\"/></left>");
-            Border border = ReadFirstBorder(borderXml);
-            Assert.Equal(StyleValue.Thin, border.LeftStyle);
-            Assert.Equal("FFFF0000", border.LeftColor);
-        }
-
-        [Fact(DisplayName = "Test of border side reading with color element but no rgb attribute keeps default color")]
-        public void BorderSideWithColorElementButNoRgbKeepsDefaultColor()
-        {
-            // color element exists but uses indexed attribute — rgb is null, default color is kept
-            string borderXml = BuildBorderXml("<left style=\"thin\"><color indexed=\"0\"/></left>");
-            Border border = ReadFirstBorder(borderXml);
-            Assert.Equal(StyleValue.Thin, border.LeftStyle);
-            Assert.Equal(DefaultBorderColor, border.LeftColor);
-        }
-
-        [Fact(DisplayName = "Test of border side reading with non-empty side but no color child keeps default color")]
-        public void BorderSideNonEmptyWithoutColorChildKeepsDefaultColor()
-        {
-            // non-empty element with an unrecognized child — while loop runs but never breaks on color
-            string borderXml = BuildBorderXml("<left style=\"dashed\"><unknown/></left>");
-            Border border = ReadFirstBorder(borderXml);
-            Assert.Equal(StyleValue.Dashed, border.LeftStyle);
-            Assert.Equal(DefaultBorderColor, border.LeftColor);
         }
     }
 }

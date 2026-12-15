@@ -10,7 +10,7 @@ using NanoXLSX.Test.Writer_Reader.Utils;
 using NanoXLSX.Utils.Xml;
 using Xunit;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugIns
+namespace NanoXLSX.Test.Writer_Reader.Writer.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called 
     [Collection(nameof(SequentialCollection3))]
@@ -32,16 +32,16 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [InlineData(typeof(ReplaceWorkbookWriter), "xl/workbook.xml", "replacing_workbook")]
         public void ReplacingWriterPluginTest(Type writerType, string expectedPath, string expectedReferenceValue)
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 // Note: These plug-ins may lead to an invalid XLSX file, depending on the RId and metadata of the packed file. It is just to test the plug-in functionality
                 writerType
             };
             PlugInLoader.InjectPlugins(plugins);
-            Workbook wb = new Workbook("sheet1");
+            var wb = new Workbook("sheet1");
 
             wb.CurrentWorksheet.AddCell(expectedReferenceValue, "A1"); // Write reference value
-            using (MemoryStream ms = new MemoryStream())
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
@@ -60,7 +60,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -73,7 +73,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -91,7 +91,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -104,7 +104,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -122,7 +122,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -135,7 +135,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -153,7 +153,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -166,7 +166,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -185,7 +185,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -204,7 +204,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -223,7 +223,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -238,12 +238,12 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void ReleaseXmlElement()
             {
-                this.worksheet = null;
+                worksheet = null;
             }
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();
@@ -261,7 +261,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
             {
                 get
                 {
-                    XmlElement element = XmlElement.CreateElement("test");
+                    var element = XmlElement.CreateElement("test");
                     element.InnerValue = testValue;
                     return element;
                 }
@@ -274,7 +274,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             void IPluginWriter.Init(IBaseWriter baseWriter)
             {
-                this.Workbook = baseWriter.Workbook;
+                Workbook = baseWriter.Workbook;
                 if (Workbook.Worksheets[0].HasCell(0, 0))
                 {
                     testValue = Workbook.Worksheets[0].Cells["A1"].Value.ToString();

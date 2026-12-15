@@ -1161,24 +1161,6 @@ namespace NanoXLSX.Test.Core.WorksheetTest
             Assert.Empty(worksheet.MergedCells);
         }
 
-        [Fact(DisplayName = "Test of the RemoveMergedCells function after resolution of merged cells (on save)")]
-        public void RemoveMergedCellsTest2()
-        {
-            Workbook workbook = new Workbook(true);
-            Worksheet worksheet = workbook.CurrentWorksheet;
-            worksheet.AddCell("test", "B2");
-            worksheet.AddCell(22, "B3");
-            worksheet.MergeCells("B1:B4");
-            Assert.True(worksheet.MergedCells.ContainsKey("B1:B4"));
-            workbook.SaveAsStream(new MemoryStream()); // Dummy call to invoke recalculation
-            worksheet.RemoveMergedCells("B1:B4");
-            Assert.Empty(worksheet.MergedCells);
-            Assert.False(BasicStyles.MergeCellStyle.Equals(worksheet.Cells["B2"].CellStyle));
-            Assert.False(BasicStyles.MergeCellStyle.Equals(worksheet.Cells["B3"].CellStyle));
-            Assert.Equal("test", worksheet.Cells["B2"].Value);
-            Assert.Equal(22, worksheet.Cells["B3"].Value);
-        }
-
         [Theory(DisplayName = "Test of the failing RemoveMergedCells function on an invalid range")]
         [InlineData("")]
         [InlineData(null)]

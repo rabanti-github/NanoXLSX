@@ -12,7 +12,7 @@ using NanoXLSX.Registry.Attributes;
 using Xunit;
 using static NanoXLSX.Enums.Password;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugIns
+namespace NanoXLSX.Test.Writer_Reader.Reader.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called 
     [Collection(nameof(SequentialCollection2))]
@@ -34,20 +34,20 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [InlineData(typeof(ReplaceWorkbookReader), PlugInUUID.WorkbookReader, "xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"")]
         public void ReplacingReaderPluginTest(Type readerType, string readerUuid, string expectedDocumentFragment)
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 // Note: These plug-ins may lead to an invalid XLSX document, since not ensured to process the corresponding stream parts as intended. It is just to test the plug-in functionality
                 readerType
             };
             PlugInLoader.InjectPlugins(plugins);
-            Workbook wb = new Workbook("sheet1");
+            var wb = new Workbook("sheet1");
             wb.CurrentWorksheet.AddCell("Test", "A1"); // Write default content
-            using (MemoryStream ms = new MemoryStream())
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
-                Workbook importedWorkbook = Extensions.WorkbookReader.Load(ms);
-                string testValue = importedWorkbook.AuxiliaryData.GetData<string>(readerUuid, 0);
+                var importedWorkbook = Extensions.WorkbookReader.Load(ms);
+                var testValue = importedWorkbook.AuxiliaryData.GetData<string>(readerUuid, 0);
                 Assert.Contains(expectedDocumentFragment, testValue);
             }
 
@@ -58,16 +58,16 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [InlineData(typeof(ReplacePasswordIncompatibleReader), PlugInUUID.PasswordReader, null, true)]
         public void ReplacingPasswordReaderPluginTest(Type readerType, string readerUuid, string expectedDocumentFragment, bool expectedThrow)
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 // Note: These plug-ins may lead to an invalid XLSX document, since not ensured to process the corresponding stream parts as intended. It is just to test the plug-in functionality
                 readerType
             };
             PlugInLoader.InjectPlugins(plugins);
-            Workbook wb = new Workbook("sheet1");
+            var wb = new Workbook("sheet1");
             wb.CurrentWorksheet.AddCell("Test", "A1"); // Write default content
             wb.CurrentWorksheet.SetSheetProtectionPassword("TestPassword"); // should have hash: 916A
-            using (MemoryStream ms = new MemoryStream())
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
@@ -78,10 +78,30 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 }
                 else
                 {
-                    Workbook importedWorkbook = Extensions.WorkbookReader.Load(ms);
-                    string testValue = importedWorkbook.AuxiliaryData.GetData<string>(readerUuid, 0);
+                    var importedWorkbook = Extensions.WorkbookReader.Load(ms);
+                    var testValue = importedWorkbook.AuxiliaryData.GetData<string>(readerUuid, 0);
                     Assert.Equal(expectedDocumentFragment, wb.CurrentWorksheet.SheetProtectionPassword.PasswordHash);
                 }
+            }
+        }
+
+        [Fact(DisplayName = "Test that a replacement core metadata reader can update the imported workbook title")]
+        public void MetadataCoreReaderReplacementTest()
+        {
+            PlugInLoader.InjectPlugins(new List<Type> { typeof(ReplaceMetadataCoreReader) });
+
+            var workbook = new Workbook("sheet1");
+            workbook.WorkbookMetadata.Title = "original title";
+            workbook.CurrentWorksheet.AddCell("Test", "A1");
+
+            using (var stream = new MemoryStream())
+            {
+                workbook.SaveAsStream(stream, true);
+                stream.Position = 0;
+
+                var importedWorkbook = Extensions.WorkbookReader.Load(stream);
+
+                Assert.Equal("replacement title", importedWorkbook.WorkbookMetadata.Title);
             }
         }
 
@@ -95,10 +115,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.MetadataAppReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.MetadataAppReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -108,7 +128,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -121,11 +141,12 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.MetadataCoreReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.MetadataCoreReader, 0, content, true);
                 base.Execute(); // Execute regular reader
+                workbook.WorkbookMetadata.Title = "replacement title";
             }
 
             public new void Init(Stream stream, Workbook workbook, IOptions readerOptions, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
@@ -134,7 +155,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -147,10 +168,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.ThemeReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.ThemeReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -160,7 +181,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -173,10 +194,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.StyleReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.StyleReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -186,7 +207,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -199,10 +220,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.SharedStringsReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.SharedStringsReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -212,7 +233,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -225,10 +246,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.RelationshipReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.RelationshipReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -238,7 +259,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -251,10 +272,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.WorksheetReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.WorksheetReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -264,7 +285,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 
@@ -277,10 +298,10 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
 
             public void Execute()
             {
-                this.stream.Position = 0;
-                string content = System.Text.Encoding.UTF8.GetString(this.stream.ToArray());
-                this.stream.Position = 0;
-                this.workbook.AuxiliaryData.SetData(PlugInUUID.WorkbookReader, 0, content, true);
+                stream.Position = 0;
+                var content = System.Text.Encoding.UTF8.GetString(stream.ToArray());
+                stream.Position = 0;
+                workbook.AuxiliaryData.SetData(PlugInUUID.WorkbookReader, 0, content, true);
                 base.Execute(); // Execute regular reader
             }
 
@@ -290,7 +311,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
                 stream.CopyTo(this.stream);
                 base.Init(this.stream, workbook, readerOptions, inlinePluginHandler);
                 this.workbook = workbook;
-                this.options = readerOptions;
+                options = readerOptions;
             }
         }
 

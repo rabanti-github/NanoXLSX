@@ -7,7 +7,7 @@ using NanoXLSX.Registry;
 using NanoXLSX.Registry.Attributes;
 using Xunit;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugIns
+namespace NanoXLSX.Test.Writer_Reader.Writer.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called
     [Collection(nameof(SequentialCollection3))]
@@ -24,7 +24,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [Fact(DisplayName = "Test marking a writer feature as prepared from an inline processor")]
         public void MarkFeatureAsPreparedTest()
         {
-            bool isPrepared = false;
+            var isPrepared = false;
             CompatibilityInlineProcessor.ExecuteAction = processor =>
             {
                 processor.MarkFeatureAsPrepared(FEATURE_UUID);
@@ -39,7 +39,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         [Fact(DisplayName = "Test checking an unprepared writer feature from an inline processor")]
         public void IsFeaturePreparedTest()
         {
-            bool isPrepared = true;
+            var isPrepared = true;
             CompatibilityInlineProcessor.ExecuteAction = processor =>
             {
                 isPrepared = processor.IsFeaturePrepared(FEATURE_UUID);
@@ -76,8 +76,8 @@ namespace NanoXLSX.Test.Writer_Reader.PlugIns
         private static void ExecuteWithInjectedProcessor()
         {
             PlugInLoader.InjectPlugins(new List<Type> { typeof(CompatibilityInlineProcessor) });
-            Workbook workbook = new Workbook("worksheet1");
-            using MemoryStream stream = new MemoryStream();
+            var workbook = new Workbook("worksheet1");
+            using var stream = new MemoryStream();
             workbook.SaveAsStream(stream, true);
         }
 

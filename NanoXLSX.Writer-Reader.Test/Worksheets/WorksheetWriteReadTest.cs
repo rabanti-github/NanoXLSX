@@ -14,6 +14,46 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
 {
     public class WorksheetWriteReadTest
     {
+        [Fact(DisplayName = "Test of name property of worksheets when loading a workbook")]
+        public void WorksheetNameTest()
+        {
+            Workbook workbook = new Workbook();
+            workbook.AddWorksheet("test1");
+            workbook.AddWorksheet("test2");
+            workbook.AddWorksheet("test3");
+
+            MemoryStream stream = new MemoryStream();
+            workbook.SaveAsStream(stream, true);
+            stream.Position = 0;
+            Workbook givenWorkbook = WorkbookReader.Load(stream);
+
+            Assert.Equal(3, givenWorkbook.Worksheets.Count);
+            Assert.Equal("test1", givenWorkbook.Worksheets[0].SheetName);
+            Assert.Equal("test2", givenWorkbook.Worksheets[1].SheetName);
+            Assert.Equal("test3", givenWorkbook.Worksheets[2].SheetName);
+        }
+
+        [Fact(DisplayName = "Test of hidden property of worksheets when loading a workbook")]
+        public void WorksheetHiddenTest()
+        {
+            Workbook workbook = new Workbook();
+            workbook.AddWorksheet("test1");
+            workbook.AddWorksheet("test2");
+            workbook.AddWorksheet("test3");
+            workbook.SetSelectedWorksheet(1);
+            workbook.Worksheets[0].Hidden = true;
+            workbook.Worksheets[2].Hidden = true;
+
+            MemoryStream stream = new MemoryStream();
+            workbook.SaveAsStream(stream, true);
+            stream.Position = 0;
+            Workbook givenWorkbook = WorkbookReader.Load(stream);
+
+            Assert.Equal(3, givenWorkbook.Worksheets.Count);
+            Assert.True(givenWorkbook.Worksheets[0].Hidden);
+            Assert.False(givenWorkbook.Worksheets[1].Hidden);
+            Assert.True(givenWorkbook.Worksheets[2].Hidden);
+        }
 
         [Theory(DisplayName = "Test of the 'AutoFilterRange' property when writing and reading a worksheet")]
         [InlineData(null, 0)]
@@ -238,8 +278,6 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
                 Assert.True(hiddenRow.Value);
             }
         }
-
-
 
         [Theory(DisplayName = "Test of the 'RowHeight' property when writing and reading a worksheet")]
         [InlineData("", "", 0)]
@@ -639,6 +677,24 @@ namespace NanoXLSX.Test.Writer_Reader.WorksheetTest
             Assert.Equal("Table 2", workbook.Worksheets[0].SheetName);
             Assert.Equal("Table 1", workbook.Worksheets[1].SheetName);
             Assert.Equal(2, workbook.Worksheets.Count);
+        }
+
+        [Fact(DisplayName = "Test of the RemoveMergedCells function after resolution of merged cells (on save)")]
+        public void RemoveMergedCellsTest2()
+        {
+            Workbook workbook = new Workbook(true);
+            Worksheet worksheet = workbook.CurrentWorksheet;
+            worksheet.AddCell("test", "B2");
+            worksheet.AddCell(22, "B3");
+            worksheet.MergeCells("B1:B4");
+            Assert.True(worksheet.MergedCells.ContainsKey("B1:B4"));
+            workbook.SaveAsStream(new MemoryStream()); // Dummy call to invoke recalculation
+            worksheet.RemoveMergedCells("B1:B4");
+            Assert.Empty(worksheet.MergedCells);
+            Assert.False(BasicStyles.MergeCellStyle.Equals(worksheet.Cells["B2"].CellStyle));
+            Assert.False(BasicStyles.MergeCellStyle.Equals(worksheet.Cells["B3"].CellStyle));
+            Assert.Equal("test", worksheet.Cells["B2"].Value);
+            Assert.Equal(22, worksheet.Cells["B3"].Value);
         }
 
         private static Dictionary<Worksheet.SheetProtectionValue, bool> PrepareSheetProtectionValues(string tokenString)

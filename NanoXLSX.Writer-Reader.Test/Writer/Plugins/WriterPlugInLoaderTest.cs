@@ -15,7 +15,7 @@ using NanoXLSX.Utils.Xml;
 using Xunit;
 using IOException = NanoXLSX.Exceptions.IOException;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
+namespace NanoXLSX.Test.Writer_Reader.Writer.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called
     [Collection(nameof(SequentialCollection2))]
@@ -65,7 +65,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(registryType, writerType);
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, expectedEntryPath, expectedValue);
             }
@@ -76,7 +76,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(SingleRegistry), typeof(SingleWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/theme/test.xml", "single-package-0");
             }
@@ -93,7 +93,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(MultipleRegistry), typeof(MultipleWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/custom/multiple1.xml", "multiple-package-1");
                 AssertZipEntry(stream, "xl/custom/multiple2.xml", "multiple-package-2");
@@ -111,7 +111,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
                 typeof(MultipleRegistry),
                 typeof(MultipleWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/theme/test.xml", "single-package-0");
                 AssertZipEntry(stream, "xl/custom/multiple1.xml", "multiple-package-1");
@@ -124,22 +124,22 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(RelationshipRegistry), typeof(RelationshipWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/externalLinks/externalLink1.xml", ExternalRelationshipId);
                 AssertZipEntry(stream, "xl/custom/relationshipTarget.xml", "relationship-target");
 
-                XDocument sourceDocument = ReadZipXml(stream, "xl/externalLinks/externalLink1.xml");
+                var sourceDocument = ReadZipXml(stream, "xl/externalLinks/externalLink1.xml");
                 XNamespace officeRelationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
                 Assert.Equal(
                     new[] { ExternalRelationshipId, InternalRelationshipId },
                     sourceDocument.Root.Elements("reference").Select(element => (string)element.Attribute(officeRelationshipNamespace + "id")));
 
-                XDocument relationships = ReadZipXml(stream, "xl/externalLinks/_rels/externalLink1.xml.rels");
+                var relationships = ReadZipXml(stream, "xl/externalLinks/_rels/externalLink1.xml.rels");
                 XNamespace relationshipNamespace = "http://schemas.openxmlformats.org/package/2006/relationships";
-                XElement externalRelationship = relationships.Root.Elements(relationshipNamespace + "Relationship")
+                var externalRelationship = relationships.Root.Elements(relationshipNamespace + "Relationship")
                     .Single(element => (string)element.Attribute("Id") == ExternalRelationshipId);
-                XElement internalRelationship = relationships.Root.Elements(relationshipNamespace + "Relationship")
+                var internalRelationship = relationships.Root.Elements(relationshipNamespace + "Relationship")
                     .Single(element => (string)element.Attribute("Id") == InternalRelationshipId);
 
                 Assert.Equal(ExternalRelationshipType, (string)externalRelationship.Attribute("Type"));
@@ -149,8 +149,8 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
                 Assert.Equal("/xl/custom/relationshipTarget.xml", (string)internalRelationship.Attribute("Target"));
                 Assert.Null(internalRelationship.Attribute("TargetMode"));
 
-                XDocument secondRelationships = ReadZipXml(stream, "xl/custom/_rels/secondSource.xml.rels");
-                XElement secondExternalRelationship = secondRelationships.Root.Elements(relationshipNamespace + "Relationship").Single();
+                var secondRelationships = ReadZipXml(stream, "xl/custom/_rels/secondSource.xml.rels");
+                var secondExternalRelationship = secondRelationships.Root.Elements(relationshipNamespace + "Relationship").Single();
                 Assert.Equal(ExternalRelationshipId, (string)secondExternalRelationship.Attribute("Id"));
                 Assert.Equal("https://example.org/second-target", (string)secondExternalRelationship.Attribute("Target"));
 
@@ -167,7 +167,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
                 typeof(ReaderInWriterQueue),
                 typeof(AppendingWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/theme/test.xml", "single-package-0");
             }
@@ -185,7 +185,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
                 typeof(SingleRegistry),
                 typeof(SingleWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 AssertZipEntry(stream, "xl/theme/test.xml", "single-package-0");
             }
@@ -199,7 +199,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(EmptyRegistry), typeof(EmptyWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 Assert.True(stream.Length > 0);
             }
@@ -215,7 +215,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(NullableKeyWriter));
 
-            using (MemoryStream stream = SaveWorkbook())
+            using (var stream = SaveWorkbook())
             {
                 Assert.True(stream.Length > 0);
             }
@@ -233,9 +233,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(registryType);
 
-            using (MemoryStream stream = new MemoryStream())
+            using (var stream = new MemoryStream())
             {
-                IOException exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
+                var exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
                 Assert.Contains(expectedMessage, exception.Message);
                 Assert.Contains(registryType.Name, exception.Message);
             }
@@ -260,9 +260,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(registryType);
 
-            using (MemoryStream stream = new MemoryStream())
+            using (var stream = new MemoryStream())
             {
-                IOException exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
+                var exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
                 Assert.Contains(expectedMessage, exception.Message);
                 Assert.Contains(registryType.Name, exception.Message);
             }
@@ -277,9 +277,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(SingleRegistry), writerType);
 
-            using (MemoryStream stream = new MemoryStream())
+            using (var stream = new MemoryStream())
             {
-                IOException exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
+                var exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
                 Assert.Contains(expectedMessage, exception.Message);
                 Assert.Contains(writerType.Name, exception.Message);
             }
@@ -290,9 +290,9 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         {
             InjectPlugins(typeof(PrependingIndexedWriter));
 
-            using (MemoryStream stream = new MemoryStream())
+            using (var stream = new MemoryStream())
             {
-                IOException exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
+                var exception = Assert.Throws<IOException>(() => new Workbook().SaveAsStream(stream, true));
                 Assert.Contains("cannot be executed in the writer prepending queue", exception.Message);
                 Assert.Contains(nameof(PrependingIndexedWriter), exception.Message);
             }
@@ -300,7 +300,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
         private static MemoryStream SaveWorkbook()
         {
-            MemoryStream stream = new MemoryStream();
+            var stream = new MemoryStream();
             new Workbook().SaveAsStream(stream, true);
             stream.Position = 0;
             return stream;
@@ -320,11 +320,11 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         private static void AssertZipEntry(Stream stream, string entryPath, string expectedValue)
         {
             stream.Position = 0;
-            using (ZipArchive zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
             {
-                ZipArchiveEntry entry = zip.GetEntry(entryPath);
+                var entry = zip.GetEntry(entryPath);
                 Assert.NotNull(entry);
-                using (StreamReader reader = new StreamReader(entry.Open()))
+                using (var reader = new StreamReader(entry.Open()))
                 {
                     Assert.Contains(expectedValue, reader.ReadToEnd());
                 }
@@ -334,11 +334,11 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         private static XDocument ReadZipXml(Stream stream, string entryPath)
         {
             stream.Position = 0;
-            using (ZipArchive zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
             {
-                ZipArchiveEntry entry = zip.GetEntry(entryPath);
+                var entry = zip.GetEntry(entryPath);
                 Assert.NotNull(entry);
-                using (Stream entryStream = entry.Open())
+                using (var entryStream = entry.Open())
                 {
                     return XDocument.Load(entryStream);
                 }
@@ -348,7 +348,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         private static void AssertZipEntryMissing(Stream stream, string entryPath)
         {
             stream.Position = 0;
-            using (ZipArchive zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
+            using (var zip = new ZipArchive(stream, ZipArchiveMode.Read, true))
             {
                 Assert.Null(zip.GetEntry(entryPath));
             }
@@ -457,7 +457,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
             protected static XmlElement CreateElement(string value)
             {
-                XmlElement element = XmlElement.CreateElement("test");
+                var element = XmlElement.CreateElement("test");
                 element.InnerValue = value;
                 return element;
             }
@@ -640,7 +640,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
                     return;
                 }
 
-                XmlElement element = XmlElement.CreateElement("externalLink");
+                var element = XmlElement.CreateElement("externalLink");
                 element.AddNameSpaceAttribute("r", "xmlns", "http://schemas.openxmlformats.org/officeDocument/2006/relationships");
                 element.AddChildElementWithAttribute("reference", "id", ExternalRelationshipId, "", "r");
                 element.AddChildElementWithAttribute("reference", "id", InternalRelationshipId, "", "r");

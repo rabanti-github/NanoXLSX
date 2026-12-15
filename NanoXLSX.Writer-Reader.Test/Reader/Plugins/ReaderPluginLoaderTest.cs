@@ -9,7 +9,7 @@ using NanoXLSX.Registry;
 using NanoXLSX.Registry.Attributes;
 using Xunit;
 
-namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
+namespace NanoXLSX.Test.Writer_Reader.Reader.Plugins
 {
     // Ensure that these tests are executed sequentially, since static repository methods may be called 
     [Collection(nameof(SequentialCollection4))]
@@ -20,9 +20,11 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
             PlugInLoaderTestIsolation.Reset();
         }
 
-        [Fact(DisplayName = "Test of the plug-in handling initializer (dummy; should not crash)")]
+        [Fact(DisplayName = "Test of the plug-in handling initializer (should not crash)")]
         public void InitializeTest()
         {
+            // Note: it cannot be ensured that Initialize() returns true in case of previous initialization.
+            // Therefore, the call should just not crash
             PlugInLoader.Initialize();
         }
 
@@ -31,21 +33,21 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         [InlineData(typeof(TestReaderPackageWithoutStream), "TEST_READER_PLUGIN_NO_STREAM")]
         public void ReaderPackageRegistrationTest(Type pluginType, string pluginUuid)
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 pluginType
             };
             PlugInLoader.InjectPlugins(plugins);
 
-            Workbook wb = CreateTestWorkbook();
-            using (MemoryStream ms = new MemoryStream())
+            var wb = CreateTestWorkbook();
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
 
-                Workbook loadedWorkbook = WorkbookReader.Load(ms);
+                var loadedWorkbook = WorkbookReader.Load(ms);
 
-                string testData = loadedWorkbook.AuxiliaryData.GetData<string>(pluginUuid, 0);
+                var testData = loadedWorkbook.AuxiliaryData.GetData<string>(pluginUuid, 0);
                 Assert.NotNull(testData);
                 Assert.Equal("executed", testData);
             }
@@ -54,23 +56,23 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         [Fact(DisplayName = "Test of the plug-in handling for the registration of multiple reader packages in a queue")]
         public void ReaderPackageRegistrationTest2()
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 typeof(TestReaderPackage),
                 typeof(TestReaderPackage2)
             };
             PlugInLoader.InjectPlugins(plugins);
 
-            Workbook wb = CreateTestWorkbook();
-            using (MemoryStream ms = new MemoryStream())
+            var wb = CreateTestWorkbook();
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
 
-                Workbook loadedWorkbook = WorkbookReader.Load(ms);
+                var loadedWorkbook = WorkbookReader.Load(ms);
 
-                string testData1 = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_1", 0);
-                string testData2 = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_2", 0);
+                var testData1 = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_1", 0);
+                var testData2 = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_2", 0);
 
                 Assert.NotNull(testData1);
                 Assert.Equal("executed", testData1);
@@ -82,23 +84,23 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         [Fact(DisplayName = "Test of the plug-in handling for reader queue execution order")]
         public void ReaderQueueExecutionOrderTest()
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 typeof(TestReaderPackageOrder2),
                 typeof(TestReaderPackageOrder1)
             };
             PlugInLoader.InjectPlugins(plugins);
 
-            Workbook wb = CreateTestWorkbook();
-            using (MemoryStream ms = new MemoryStream())
+            var wb = CreateTestWorkbook();
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
 
-                Workbook loadedWorkbook = WorkbookReader.Load(ms);
+                var loadedWorkbook = WorkbookReader.Load(ms);
 
-                int order1 = loadedWorkbook.AuxiliaryData.GetData<int>("TEST_READER_PLUGIN_ORDER_1", 0);
-                int order2 = loadedWorkbook.AuxiliaryData.GetData<int>("TEST_READER_PLUGIN_ORDER_2", 0);
+                var order1 = loadedWorkbook.AuxiliaryData.GetData<int>("TEST_READER_PLUGIN_ORDER_1", 0);
+                var order2 = loadedWorkbook.AuxiliaryData.GetData<int>("TEST_READER_PLUGIN_ORDER_2", 0);
 
                 Assert.True(order1 < order2, $"Plugin with lower order number should execute first (order1={order1}, order2={order2})");
             }
@@ -107,22 +109,22 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         [Fact(DisplayName = "Test of reader plugin with non-existent stream entry")]
         public void ReaderPackageWithMissingStreamTest()
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 typeof(TestReaderPackageNonExistentStream)
             };
             PlugInLoader.InjectPlugins(plugins);
 
-            Workbook wb = CreateTestWorkbook();
-            using (MemoryStream ms = new MemoryStream())
+            var wb = CreateTestWorkbook();
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
 
-                Workbook loadedWorkbook = WorkbookReader.Load(ms);
+                var loadedWorkbook = WorkbookReader.Load(ms);
 
                 // Plugin should be skipped if stream is not found
-                string testData = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_MISSING_STREAM", 0);
+                var testData = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_MISSING_STREAM", 0);
                 Assert.Null(testData);
             }
         }
@@ -130,22 +132,22 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
         [Fact(DisplayName = "Test of reader plugin with existing stream entry")]
         public void ReaderPackageWithExistingStreamTest()
         {
-            List<Type> plugins = new List<Type>
+            var plugins = new List<Type>
             {
                 typeof(TestReaderPackageExistingStream)
             };
             PlugInLoader.InjectPlugins(plugins);
 
-            Workbook wb = CreateTestWorkbook();
-            using (MemoryStream ms = new MemoryStream())
+            var wb = CreateTestWorkbook();
+            using (var ms = new MemoryStream())
             {
                 wb.SaveAsStream(ms, true);
                 ms.Position = 0;
 
-                Workbook loadedWorkbook = WorkbookReader.Load(ms);
+                var loadedWorkbook = WorkbookReader.Load(ms);
 
                 // Plugin should be executed with the stream content
-                string testData = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_EXISTING_STREAM", 0);
+                var testData = loadedWorkbook.AuxiliaryData.GetData<string>("TEST_READER_PLUGIN_EXISTING_STREAM", 0);
                 Assert.NotNull(testData);
                 Assert.Equal("stream_processed", testData);
             }
@@ -153,7 +155,7 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
         private Workbook CreateTestWorkbook()
         {
-            Workbook wb = new Workbook("worksheet1");
+            var wb = new Workbook("worksheet1");
             wb.CurrentWorksheet.AddNextCell("Test");
             wb.CurrentWorksheet.AddNextCell(123);
             return wb;
@@ -169,15 +171,15 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
             public void Execute()
             {
-                string testData = "executed";
+                var testData = "executed";
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_1", 0, testData, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -191,15 +193,15 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
             public void Execute()
             {
-                string testData = "executed";
+                var testData = "executed";
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_2", 0, testData, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -214,15 +216,15 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
             public void Execute()
             {
-                var attribute = (NanoXlsxQueuePlugInAttribute)Attribute.GetCustomAttribute(this.GetType(), typeof(NanoXlsxQueuePlugInAttribute));
-                int pluginOrder = attribute.PlugInOrder;
+                var attribute = (NanoXlsxQueuePlugInAttribute)Attribute.GetCustomAttribute(GetType(), typeof(NanoXlsxQueuePlugInAttribute));
+                var pluginOrder = attribute.PlugInOrder;
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_ORDER_1", 0, pluginOrder, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
-                this.Workbook = workbook;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -237,16 +239,16 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
             public void Execute()
             {
                 var attribute = (NanoXlsxQueuePlugInAttribute)Attribute.GetCustomAttribute(
-                                   this.GetType(), typeof(NanoXlsxQueuePlugInAttribute));
-                int pluginOrder = attribute.PlugInOrder;
+                                   GetType(), typeof(NanoXlsxQueuePlugInAttribute));
+                var pluginOrder = attribute.PlugInOrder;
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_ORDER_2", 0, pluginOrder, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -260,16 +262,16 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
 
             public void Execute()
             {
-                string testData = "executed";
+                var testData = "executed";
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_NO_STREAM", 0, testData, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
                 Assert.Null(stream);
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -287,15 +289,15 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
             public void Execute()
             {
                 // Should not be called if stream doesn't exist
-                string testData = "executed";
+                var testData = "executed";
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_MISSING_STREAM", 0, testData);
             }
             [ExcludeFromCodeCoverage]
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
 
@@ -310,16 +312,16 @@ namespace NanoXLSX.Test.Writer_Reader.PlugInsTest
             public void Execute()
             {
                 // This should be called with the stream
-                string testData = "stream_processed";
+                var testData = "stream_processed";
                 Workbook.AuxiliaryData.SetData("TEST_READER_PLUGIN_EXISTING_STREAM", 0, testData, true);
             }
 
             public void Init(Stream stream, Workbook workbook, IOptions options, Action<Stream, Workbook, string, IOptions, int?> inlinePluginHandler)
             {
                 Assert.NotNull(stream);
-                this.Workbook = workbook;
-                this.Options = options;
-                this.InlinePluginHandler = inlinePluginHandler;
+                Workbook = workbook;
+                Options = options;
+                InlinePluginHandler = inlinePluginHandler;
             }
         }
     }
